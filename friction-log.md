@@ -16,7 +16,7 @@ Environment: macOS (arm64), Node 22.22.3, pnpm 9.15.4 via corepack, Stellar CLI 
 
 ## 1. A typo in a contract is reported as "Rust wasm target is missing"
 
-**What I did.** Took the counter contract from the `react-vite-counter` template, returned `cont` instead of `count` in `get()`, and ran `ctg build counter`.
+**What we did.** Took the counter contract from the `react-vite-counter` template, returned `cont` instead of `count` in `get()`, and ran `ctg build counter`.
 
 **What happened.**
 
@@ -29,7 +29,7 @@ Environment: macOS (arm64), Node 22.22.3, pnpm 9.15.4 via corepack, Stellar CLI 
   Hint: Run `rustup target add wasm32v1-none` and retry.
 ```
 
-The target was installed (`rustup target list --installed`), and `ctg doctor` printed `✓ wasm32v1-none target installed`. Running the hint changed nothing. The compiler error (``cannot find value `cont` in this scope``) was not shown anywhere; I only found it by running `stellar contract build` by hand.
+The target was installed (`rustup target list --installed`), and `ctg doctor` printed `✓ wasm32v1-none target installed`. Running the hint changed nothing. The compiler error (``cannot find value `cont` in this scope``) was not shown anywhere; we only found it by running `stellar contract build` by hand.
 
 **Why.** `isMissingRustWasmTargetError` looks for the target name and for wording such as `not found` anywhere in the build output. Stellar CLI echoes the cargo command (`--target=wasm32v1-none`) on every build, and rustc says `not found in this scope` for any undefined name.
 
@@ -39,7 +39,7 @@ The target was installed (`rustup target list --installed`), and `ctg doctor` pr
 
 ## 2. The command printed in `Command failed:` cannot be pasted into a shell
 
-**What I did.** Ran `ctg invoke counter.increment --network testnet --source <identity>` with an unreachable RPC, then followed the docs ("Re-run the printed command directly for full diagnostics") and pasted the printed command.
+**What we did.** Ran `ctg invoke counter.increment --network testnet --source <identity>` with an unreachable RPC, then followed the docs ("Re-run the printed command directly for full diagnostics") and pasted the printed command.
 
 **What happened.**
 
@@ -60,7 +60,7 @@ zsh:1: command not found: September
 
 ## 3. `ctg doctor` reports "Status: ready" when the network RPC is unreachable
 
-**What I did.** Pointed `networks.testnet.rpcUrl` at a closed port and ran `ctg doctor --network testnet --source <identity>`.
+**What we did.** Pointed `networks.testnet.rpcUrl` at a closed port and ran `ctg doctor --network testnet --source <identity>`.
 
 **What happened.** `✓ network testnet found`, `Status: ready`. The next `ctg invoke` failed with `client error (Connect)`.
 
