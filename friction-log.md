@@ -9,7 +9,7 @@ Environment: macOS (arm64), Node 22.22.3, pnpm 9.15.4 via corepack, Stellar CLI 
 | 1 | `ctg build` | High | Fixed in [PR #419](https://github.com/Dione-b/caatinga/pull/419) ([issue #418](https://github.com/Dione-b/caatinga/issues/418)) |
 | 2 | Error output | Medium | Fixed in [PR #417](https://github.com/Dione-b/caatinga/pull/417) ([issue #416](https://github.com/Dione-b/caatinga/issues/416)) |
 | 3 | `ctg doctor` | Medium | Not fixed, suggestion below |
-| 4 | `ctg doctor` | Low | Not fixed, suggestion below |
+| 4 | `ctg doctor` | Low | Fixed in [PR #421](https://github.com/Dione-b/caatinga/pull/421) ([issue #420](https://github.com/Dione-b/caatinga/issues/420)) |
 | 5 | Version warning | Low | Not fixed, suggestion below |
 | 6 | Error output | Low | Not fixed, suggestion below |
 | 7 | `ctg deploy` | Low | Not fixed, suggestion below |
@@ -74,7 +74,7 @@ zsh:1: command not found: September
 
 **Impact.** The one line that needs attention does not stand out in a list of about fifteen.
 
-**Suggestion.** Print check rows without the `ℹ` prefix: green `✓`, yellow `!`, red `✗`.
+**Fix.** PR #421: check rows are printed without the `ℹ` prefix, with a green `✓`, yellow `!` (passed with warnings) or red `✗`.
 
 ## 5. The "newer than last-tested" warning tells users to do a maintainer task
 
