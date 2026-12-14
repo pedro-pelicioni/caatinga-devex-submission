@@ -6,7 +6,7 @@ We set up the Caatinga monorepo, used `ctg` from source the way a new developer 
 
 | | |
 |---|---|
-| Demo video | _link added after upload_ |
+| Demo video | https://youtu.be/-DLaUVJBwGY |
 | Friction log | [friction-log.md](./friction-log.md) |
 | Fork | https://github.com/pedro-pelicioni/caatinga |
 
