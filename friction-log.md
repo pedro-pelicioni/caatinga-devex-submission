@@ -13,6 +13,7 @@ Environment: macOS (arm64), Node 22.22.3, pnpm 9.15.4 via corepack, Stellar CLI 
 | 5 | Version warning | Low | Not fixed, suggestion below |
 | 6 | Error output | Low | Not fixed, suggestion below |
 | 7 | `ctg deploy` | Low | Not fixed, suggestion below |
+| 8 | `ctg build`, `ctg --help` | Medium | Fixed in [PR #423](https://github.com/Dione-b/caatinga/pull/423) ([issue #422](https://github.com/Dione-b/caatinga/issues/422)) |
 
 ## 1. A typo in a contract is reported as "Rust wasm target is missing"
 
@@ -100,6 +101,16 @@ Warning: Stellar CLI 30.0.1 is newer than the last-tested 28.0.0; proceeding wit
 **What happened.** `ctg deploy --network testnet` prints `error: required option '-s, --source <source>' not specified` with no error block, no `Code:` line and no pointer to how to create an identity.
 
 **Suggestion.** Catch it and print the usual block with a hint such as `stellar keys generate alice --fund --network testnet`, as other Caatinga hints already do.
+
+## 8. `ctg build` is silent while it compiles, and `ctg --help` has no starting point
+
+**What we did.** Removed the counter contract's build output (`cargo clean`) and ran `ctg build counter`; then ran `ctg --help` as a first-time user would.
+
+**What happened.** Nothing was printed for the whole compile. Caatinga captures the output of `stellar contract build`, so the terminal stayed blank until the success line, with no hint of how long it took. A first build compiles every Rust dependency and can take minutes, which looks like a hang to someone new. `ctg --help` listed about 25 commands in one plain style, and nothing in it said which four commands make up a first project.
+
+**Impact.** A new developer cannot tell a slow build from a stuck one, and has to leave the terminal for the docs to know where to start.
+
+**Fix.** PR #423: `ctg build` prints `› Building counter…` before each build (numbered when building several), says that a first build can take a few minutes when the WASM is not on disk yet, and ends with the time taken (`✔ Contract built: counter (13.0s)` on our cold build). `ctg --help` gets bold headings, colored domain and command names, and a numbered Quick start (`init` → `doctor` → `build` → `deploy`).
 
 ## What worked well
 

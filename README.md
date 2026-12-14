@@ -2,7 +2,7 @@
 
 Submission for the **Caatinga Developer Experience (DevEx)** bounty (Caatinga Bounties, GrantFox), team **Irug Le**.
 
-We set up the Caatinga monorepo, used `ctg` from source the way a new developer would, wrote down what got in the way, and fixed the three problems that cost the most.
+We set up the Caatinga monorepo, used `ctg` from source the way a new developer would, wrote down what got in the way, and fixed the four problems that cost the most.
 
 | | |
 |---|---|
@@ -17,8 +17,9 @@ We set up the Caatinga monorepo, used `ctg` from source the way a new developer 
 | [#419 fix(core): stop reporting compile errors as a missing Rust wasm target](https://github.com/Dione-b/caatinga/pull/419) | [#418](https://github.com/Dione-b/caatinga/issues/418) | A typo in a contract made `ctg build` say the wasm target was missing and hide the compiler error. |
 | [#417 fix(core): print failed commands in a form that can be pasted into a shell](https://github.com/Dione-b/caatinga/pull/417) | [#416](https://github.com/Dione-b/caatinga/issues/416) | The command in `Command failed: ...` broke when pasted, because the network passphrase was not quoted. |
 | [#421 feat(cli): print ctg doctor checks as a colored checklist](https://github.com/Dione-b/caatinga/pull/421) | [#420](https://github.com/Dione-b/caatinga/issues/420) | Every `ctg doctor` row looked the same (blue `ℹ`), so the failing check did not stand out and checks with warnings showed `✓`. |
+| [#423 feat(cli): show build progress and a quick start in ctg help](https://github.com/Dione-b/caatinga/pull/423) | [#422](https://github.com/Dione-b/caatinga/issues/422) | `ctg build` printed nothing while Cargo compiled (a first build looks like a hang), and `ctg --help` was plain text with no starting point. |
 
-All three issues were found and reproduced first-hand (friction log items 1, 2 and 4). Each PR has colocated tests, a docs update, a changeset, and passes `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm check:obfuscation`.
+All four issues were found and reproduced first-hand (friction log items 1, 2, 4 and 8). Each PR has colocated tests, a docs update, a changeset, and passes `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm check:obfuscation`.
 
 ## Technical summary
 
@@ -54,9 +55,19 @@ All three issues were found and reproduced first-hand (friction log items 1, 2 a
 
 **Tests.** `logger.check` (stdout, markers) and `printDiagnostic` (pass, pass with warnings, fail); existing doctor command tests pass unchanged.
 
+### PR #423: progress in `ctg build`, a quick start in `ctg --help`
+
+**Problem.** Caatinga captures the output of `stellar contract build`, so `ctg build` printed nothing until the build ended; a first build compiles every Rust dependency and looks like a hang. `ctg --help` listed about 25 commands in one plain style, with nothing saying where to start.
+
+**Decision.** `ctg build` prints `› Building <contract>…` before each build (numbered `[1/2]` when building several), adds that a first build can take a few minutes when the WASM is not on disk yet, and ends each success line with the time taken (`✔ Contract built: counter (13.0s)` on a real cold build). The top-level help gets bold headings, yellow domain names, cyan command names and a numbered Quick start (`init` → `doctor` → `build` → `deploy`). No new dependencies.
+
+**Limitation.** No spinner and no streaming of Cargo's own output: the progress line is printed once, before the build. The `Contract built: <name>` prefix is kept; a script matching the whole line exactly would see the new ` (Xs)` suffix.
+
+**Tests.** `formatElapsed` (3 cases), build progress and numbering (2 cases), Quick start in the help (1 case).
+
 ### Compatibility
 
-All three changes are patch-level under `docs/internal/release/error-code-policy.md`: error codes, package exports and the `Code:` line are untouched, and only message text or classification of an existing code changes.
+All four changes are patch-level under `docs/internal/release/error-code-policy.md`: error codes, package exports and the `Code:` line are untouched, and only message text or classification of an existing code changes.
 
 ## What we did not fix
 
