@@ -70,7 +70,7 @@ Issues #416, #418, #420 and #422 were found and reproduced first-hand (friction 
 
 **Problem.** The ZK flow is `init` → `build` → `prove` → `invoke`. Running a step too early failed with an `ENOENT` (or a snarkjs stack trace) under `CAATINGA_UNEXPECTED_ERROR`. A missing verification key failed after the proof was written, leaving a new proof next to a stale `prove.json`. An unknown circuit was untyped too.
 
-**Decision.** `assertProveInputs` / `assertInvokeInputs` in `@caatinga/zk` check the step's files before snarkjs or any network call, and fail with `CAATINGA_ARTIFACT_NOT_FOUND` and a hint naming the commands in order (``Run `ctg zk build main`, then `ctg zk prove main` first.``). The circuit lookup and a missing `verifierContract` fail with `CAATINGA_INVALID_CONFIG`. These are existing codes, as the issue suggests; no new public code.
+**Decision.** Internal checks in `@caatinga/zk` (no export or option type changes) verify the step's files before snarkjs runs or the verifier is called, and fail with `CAATINGA_ARTIFACT_NOT_FOUND` and a hint naming the commands in order (``Run `ctg zk build main`, then `ctg zk prove main` first.``). The circuit lookup and a missing `verifierContract` fail with `CAATINGA_INVALID_CONFIG`. These are existing codes, as the issue suggests; no new public code.
 
 **Limitation.** The check is for presence, not freshness: a stale proof from an older build is still accepted, as before (`ctg status` reports that).
 
