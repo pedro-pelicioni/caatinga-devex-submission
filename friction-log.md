@@ -14,6 +14,7 @@ Environment: macOS (arm64), Node 22.22.3, pnpm 9.15.4 via corepack, Stellar CLI 
 | 6 | Error output | Low | Not fixed, suggestion below |
 | 7 | `ctg deploy` | Low | Not fixed, suggestion below |
 | 8 | `ctg build`, `ctg --help` | Medium | Fixed in [PR #423](https://github.com/Dione-b/caatinga/pull/423) ([issue #422](https://github.com/Dione-b/caatinga/issues/422)) |
+| 9 | `ctg zk prove`, `ctg zk invoke` | Medium | Fixed in [PR #424](https://github.com/Dione-b/caatinga/pull/424) (maintainer [issue #327](https://github.com/Dione-b/caatinga/issues/327)) |
 
 ## 1. A typo in a contract is reported as "Rust wasm target is missing"
 
@@ -111,6 +112,16 @@ Warning: Stellar CLI 30.0.1 is newer than the last-tested 28.0.0; proceeding wit
 **Impact.** A new developer cannot tell a slow build from a stuck one, and has to leave the terminal for the docs to know where to start.
 
 **Fix.** PR #423: `ctg build` prints `› Building counter…` before each build (numbered when building several), says that a first build can take a few minutes when the WASM is not on disk yet, and ends with the time taken (`✔ Contract built: counter (13.0s)` on our cold build). `ctg --help` gets bold headings, colored domain and command names, and a numbered Quick start (`init` → `doctor` → `build` → `deploy`).
+
+## 9. ZK steps run out of order fail with a raw `ENOENT`
+
+**What we did.** Scaffolded a circuit with `ctg zk init` and ran `ctg zk invoke --source alice` before `build` and `prove`, as someone skipping a step would. This is the maintainer's open issue #327; we reproduced it on `main` before fixing it.
+
+**What happened.** After the network pre-flight, the command failed with `ENOENT: no such file or directory, open '<project>/.artifacts/zk/main/proof.json'` and `Code: CAATINGA_UNEXPECTED_ERROR`, with no hint. `ctg zk build nope` (unknown circuit) was also `CAATINGA_UNEXPECTED_ERROR`.
+
+**Impact.** The error names a file, not the command that creates it, and the code says "unexpected", so a new user does not know the flow has an order.
+
+**Fix.** PR #424: `prove` and `invoke` check their inputs first and fail with `CAATINGA_ARTIFACT_NOT_FOUND` and ``Hint: Run `ctg zk build main`, then `ctg zk prove main` first.``; an unknown circuit fails with `CAATINGA_INVALID_CONFIG` and lists the configured circuits.
 
 ## What worked well
 

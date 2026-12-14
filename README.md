@@ -2,7 +2,7 @@
 
 Submission for the **Caatinga Developer Experience (DevEx)** bounty (Caatinga Bounties, GrantFox), team **Irug Le**.
 
-We set up the Caatinga monorepo, used `ctg` from source the way a new developer would, wrote down what got in the way, and fixed the four problems that cost the most.
+We set up the Caatinga monorepo, used `ctg` from source the way a new developer would, wrote down what got in the way, and fixed the four problems that cost the most, plus one open issue from the maintainer's backlog (#327).
 
 | | |
 |---|---|
@@ -18,8 +18,9 @@ We set up the Caatinga monorepo, used `ctg` from source the way a new developer 
 | [#417 fix(core): print failed commands in a form that can be pasted into a shell](https://github.com/Dione-b/caatinga/pull/417) | [#416](https://github.com/Dione-b/caatinga/issues/416) | The command in `Command failed: ...` broke when pasted, because the network passphrase was not quoted. |
 | [#421 feat(cli): print ctg doctor checks as a colored checklist](https://github.com/Dione-b/caatinga/pull/421) | [#420](https://github.com/Dione-b/caatinga/issues/420) | Every `ctg doctor` row looked the same (blue `ℹ`), so the failing check did not stand out and checks with warnings showed `✓`. |
 | [#423 feat(cli): show build progress and a quick start in ctg help](https://github.com/Dione-b/caatinga/pull/423) | [#422](https://github.com/Dione-b/caatinga/issues/422) | `ctg build` printed nothing while Cargo compiled (a first build looks like a hang), and `ctg --help` was plain text with no starting point. |
+| [#424 fix(zk): name the missing step when ZK commands run out of order](https://github.com/Dione-b/caatinga/pull/424) | [#327](https://github.com/Dione-b/caatinga/issues/327) (maintainer) | `ctg zk prove` / `ctg zk invoke` run out of order failed with a raw `ENOENT` under `CAATINGA_UNEXPECTED_ERROR`, with no hint about which step to run. |
 
-All four issues were found and reproduced first-hand (friction log items 1, 2, 4 and 8). Each PR has colocated tests, a docs update, a changeset, and passes `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm check:obfuscation`.
+Issues #416, #418, #420 and #422 were found and reproduced first-hand (friction log items 1, 2, 4 and 8); #327 was already open in the maintainer's backlog with no pull request, and we reproduced it before fixing it (friction log item 9). Each PR has colocated tests, a docs update, a changeset, and passes `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm check:obfuscation`.
 
 ## Technical summary
 
@@ -65,9 +66,19 @@ All four issues were found and reproduced first-hand (friction log items 1, 2, 4
 
 **Tests.** `formatElapsed` (3 cases), build progress and numbering (2 cases), Quick start in the help (1 case).
 
+### PR #424: ZK steps out of order (maintainer issue #327)
+
+**Problem.** The ZK flow is `init` → `build` → `prove` → `invoke`. Running a step too early failed with an `ENOENT` (or a snarkjs stack trace) under `CAATINGA_UNEXPECTED_ERROR`. A missing verification key failed after the proof was written, leaving a new proof next to a stale `prove.json`. An unknown circuit was untyped too.
+
+**Decision.** `assertProveInputs` / `assertInvokeInputs` in `@caatinga/zk` check the step's files before snarkjs or any network call, and fail with `CAATINGA_ARTIFACT_NOT_FOUND` and a hint naming the commands in order (``Run `ctg zk build main`, then `ctg zk prove main` first.``). The circuit lookup and a missing `verifierContract` fail with `CAATINGA_INVALID_CONFIG`. These are existing codes, as the issue suggests; no new public code.
+
+**Limitation.** The check is for presence, not freshness: a stale proof from an older build is still accepted, as before (`ctg status` reports that).
+
+**Tests.** 7 cases for the checks, plus an invoke command case showing it stops before the dev-ceremony gate and the network pre-flight.
+
 ### Compatibility
 
-All four changes are patch-level under `docs/internal/release/error-code-policy.md`: error codes, package exports and the `Code:` line are untouched, and only message text or classification of an existing code changes.
+All five changes are patch-level under `docs/internal/release/error-code-policy.md`: error codes, package exports and the `Code:` line are untouched, and only message text or classification of an existing code changes.
 
 ## What we did not fix
 
